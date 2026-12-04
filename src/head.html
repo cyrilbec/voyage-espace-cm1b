@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voyage dans l'espace · CM1B</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joyeux et spectaculaire, pour une classe de CM1 qui regarde au tableau.
+   IDEA: un jeu vidéo de mission spatiale, avec écusson brodé, carte de vol et sous-titres de documentaire.
+   PICTURE: la scène 3D plein écran, du pas de tir jusqu'à l'océan.
+   COLOUR and TYPE: nuit spatiale #070b1e, flamme #ff8a3d, or d'écusson #f5c542, cyan de trajectoire #7fe0ff ; Fredoka, ronde et lisible de loin.
+   LAYOUT: étape en haut à gauche, carte du trajet au centre, date à droite, sous-titres en bas, commandes discrètes. */
+:root{color-scheme:dark;--navy:#070b1e;--glass:rgba(7,11,30,.78);--gold:#f5c542;--flame:#ff8a3d;--pink:#ff7eb6;--teal:#3fd6c6;--violet:#a99bff;--cyan:#7fe0ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.pill{background:var(--glass);border-radius:999px;padding:8px 18px;font-size:clamp(15px,1.7vw,21px);backdrop-filter:blur(4px)}
+#top{position:fixed;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none;transition:opacity .5s}
+#chip{display:flex;align-items:center;gap:10px;font-weight:600}
+#stn{background:var(--flame);color:#1a0b00;border-radius:999px;padding:2px 10px;font-size:.85em;font-weight:700;white-space:nowrap}
+#date{color:var(--gold);font-weight:600;white-space:nowrap}
+#mm{background:var(--glass);border-radius:16px;padding:4px 10px 2px;backdrop-filter:blur(4px);flex:none}
+#mm svg{display:block;width:clamp(200px,24vw,330px);height:auto}
+#mm small{display:block;text-align:center;font-size:12px;opacity:.75;margin-top:-2px}
+#info{position:fixed;top:70px;right:14px;font-variant-numeric:tabular-nums;font-weight:600;display:none;border-radius:14px;text-align:right;line-height:1.35}
+#info b{color:var(--cyan);font-weight:600}
+#count{position:fixed;inset:0;display:grid;place-items:center;font-size:clamp(70px,16vw,220px);font-weight:700;pointer-events:none;text-shadow:0 0 40px #ff8a3d,0 6px 0 rgba(0,0,0,.4)}
+#title{position:fixed;left:0;right:0;top:24%;text-align:center;pointer-events:none;opacity:0}
+#title small{display:block;font-size:clamp(16px,2vw,26px);color:var(--gold);font-weight:600}
+#title b{display:block;font-size:clamp(34px,6vw,84px);line-height:1.05;font-weight:700;text-shadow:0 4px 30px rgba(0,0,0,.8),0 0 60px rgba(127,224,255,.35)}
+#title.go{animation:tc 2.6s ease both}
+@keyframes tc{0%{opacity:0;transform:translateY(18px) scale(.96)}18%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+#sub{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);width:min(94vw,1150px);text-align:center;pointer-events:none}
+#subt{display:inline-block;background:var(--glass);padding:12px 24px;border-radius:18px;font-size:clamp(18px,2.3vw,32px);line-height:1.3;font-weight:500;text-wrap:balance;transition:opacity .35s;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#subt:empty{display:none}
+#subt b{color:var(--gold);font-weight:600}
+#hint{position:fixed;left:50%;top:104px;transform:translateX(-50%);background:var(--gold);color:#1a1200;font-weight:600;display:none;text-align:center}
+#ctrl{position:fixed;left:14px;right:14px;bottom:14px;display:flex;gap:8px;align-items:center;background:rgba(7,11,30,.6);border-radius:16px;padding:6px 10px;transition:opacity .5s}
+.hide{opacity:0!important;pointer-events:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+.ib{width:44px;height:44px;flex:none;border:0;border-radius:12px;background:rgba(255,255,255,.08);display:grid;place-items:center}
+.ib:hover{background:rgba(255,255,255,.18)}.ib:focus-visible,.seg:focus-visible,#go:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ib svg{width:22px;height:22px;fill:#fff}
+#bar{flex:1;display:flex;gap:4px;align-items:center;height:44px}
+.seg{height:10px;border:0;padding:0;border-radius:5px;background:rgba(255,255,255,.2);position:relative;overflow:hidden;transition:height .2s}
+.seg:hover{height:16px}.seg i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,var(--flame),var(--gold))}
+#photo{position:fixed;right:2.6vw;top:17%;margin:0;width:clamp(190px,25vw,370px);background:#f7f4ea;padding:10px 10px 6px;border-radius:4px;box-shadow:0 14px 40px rgba(0,0,0,.6);transform:rotate(4deg) scale(.6);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,1.5,.4,1),opacity .25s}
+#photo.on{opacity:1;transform:rotate(4deg)}
+#photo canvas{display:block;width:100%;height:auto;background:#000}
+#photo figcaption{color:#1b2a6b;font-weight:600;text-align:center;font-size:clamp(12px,1.3vw,18px);padding:5px 0 2px}
+#flash,#fade{position:fixed;inset:0;pointer-events:none;opacity:0}#flash{background:#fff}#fade{background:#000}
+#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;display:none;white-space:nowrap;background:var(--glass);border:2px solid var(--cyan);border-radius:999px;padding:4px 14px 4px 5px;font-size:clamp(14px,1.55vw,22px);font-weight:600;will-change:transform}
+.tag i{font-style:normal;display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;border-radius:999px;background:var(--cyan);color:#06202b;font-weight:700;margin-right:8px}
+.tag.o{border-color:var(--flame)}.tag.o i{background:var(--flame);color:#1a0b00}
+.tag.p{border-color:#fff;padding:4px 16px}.tag.c2{border-radius:18px;padding:4px 14px;text-align:center;line-height:1.15}
+#credits{position:fixed;inset:0;display:none;place-items:center;text-align:center;pointer-events:none;padding:20px}
+#credits>div{display:grid;gap:12px;justify-items:center;background:rgba(5,8,24,.72);border-radius:28px;padding:clamp(18px,3vw,36px) clamp(18px,4vw,56px);max-width:900px}
+#credits .l{opacity:0;transition:opacity .9s}
+#credits img{width:clamp(110px,16vw,200px)}
+#credits h2{margin:0;font-size:clamp(30px,5vw,64px);line-height:1.05;color:var(--gold)}
+#credits p{margin:0;font-size:clamp(17px,2.2vw,28px)}
+#credits .small{font-size:clamp(14px,1.6vw,20px);opacity:.85}
+#replay{pointer-events:auto;display:none;margin-top:8px;border:0}
+#intro,#load{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;padding:20px;background:radial-gradient(ellipse at 50% 30%,rgba(20,32,90,.45),rgba(3,5,16,.88) 70%)}
+#load{background:#03050f;font-size:22px;z-index:5}
+#load small{display:block;opacity:.6;font-size:15px;margin-top:6px;text-align:center}
+.card{max-width:980px;text-align:center;display:grid;gap:16px;justify-items:center}
+.card img{width:clamp(120px,20vh,190px);filter:drop-shadow(0 8px 30px rgba(245,197,66,.35))}
+.card h1{margin:0;font-size:clamp(36px,6vw,72px);line-height:1.02;font-weight:700}
+.card .lead{margin:0;font-size:clamp(17px,2vw,24px);opacity:.9}
+.crew{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
+.crew div{background:rgba(255,255,255,.07);border-radius:16px;padding:14px;border-top:4px solid var(--c)}
+.crew b{display:block;font-size:clamp(20px,2.4vw,28px);color:var(--c)}
+.crew span{font-size:15px;opacity:.88}
+#go{border:0;background:linear-gradient(180deg,#ffa25a,#ff7a2a);color:#1a0b00;font-weight:700;font-size:clamp(20px,2.4vw,28px);padding:14px 36px;border-radius:999px;box-shadow:0 8px 30px rgba(255,138,61,.45)}
+#go:hover{filter:brightness(1.08)}
+.chaps{margin:0;font-size:16px;opacity:.95}.chaps button{border:1px solid rgba(255,255,255,.35);margin:0 3px;font-size:16px;padding:5px 14px;cursor:pointer}.chaps button:hover{background:rgba(255,255,255,.2)}
+label.opt{display:flex;gap:10px;align-items:center;font-size:17px;cursor:pointer}
+label.opt input{width:22px;height:22px;accent-color:var(--flame)}
+.keys{font-size:14px;opacity:.7;margin:0}
+kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 7px;font-family:inherit}
+@media(max-width:900px){#mm{display:none}}
+@media(max-width:640px){.crew{grid-template-columns:1fr}#sub{bottom:76px}}
+@media(prefers-reduced-motion:reduce){#subt,#credits .l,#photo{transition:none}#title.go{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="tags"></div>
+<div id="flash"></div><div id="fade"></div>
+<div id="top" class="hide"><div id="chip" class="pill"><span id="stn">1/26</span><span id="stname"></span></div><div id="mm"></div><div id="date" class="pill"></div></div>
+<div id="info" class="pill"></div>
+<div id="hint" class="pill">Étape terminée · appuie sur <b>Espace</b> pour continuer</div>
+<div id="title"><small id="tsm"></small><b id="tbig"></b></div>
+<div id="count"></div>
+<figure id="photo"><canvas id="pcv" width="480" height="300"></canvas><figcaption>Alicia sur la Lune · photo de Camelia</figcaption></figure>
+<div id="sub"><span id="subt"></span></div>
+<div id="credits"><div>
+  <img class="l" id="cpatch" alt="Écusson de la mission">
+  <p class="l">Un voyage présenté par</p>
+  <h2 class="l">Camelia, Alicia et Océane</h2>
+  <p class="l">CM1B · École St Louis Ste Thérèse</p>
+  <p class="l small">Le vrai équipage d'Apollo 11, du 16 au 24 juillet 1969 : Neil Armstrong, Buzz Aldrin et Michael Collins. Le voyage vers les planètes et la Voie lactée est imaginaire : personne n'est encore allé plus loin que la Lune. Images : NASA et Planet Pixel Emporium (J. Hastings-Trew).</p>
+  <button id="replay" class="pill">Revoir le voyage</button>
+</div></div>
+<div id="ctrl" class="hide">
+  <button class="ib" id="bprev" title="Étape précédente (←)" aria-label="Étape précédente"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+  <button class="ib" id="bplay" title="Pause / lecture (Espace)" aria-label="Pause ou lecture"><svg viewBox="0 0 24 24"><path id="pp" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+  <button class="ib" id="bnext" title="Étape suivante (→)" aria-label="Étape suivante"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+  <div id="bar"></div>
+  <button class="ib" id="bfs" title="Plein écran (F)" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z"/></svg></button>
+</div>
+<div id="intro" style="display:none"><div class="card">
+  <img id="patch" alt="Écusson de la mission Apollo 11 avec les prénoms Camelia, Alicia et Océane">
+  <h1>Voyage dans l'espace</h1>
+  <p class="lead">De la mission Apollo 11 jusqu'à la Voie lactée, avec notre équipage</p>
+  <div class="crew">
+    <div style="--c:var(--pink)"><b>Camelia</b><span>Commandante. Elle pose le module lunaire et fait le premier pas sur la Lune.</span></div>
+    <div style="--c:var(--teal)"><b>Alicia</b><span>Pilote du module lunaire. Elle marche sur la Lune avec Camelia.</span></div>
+    <div style="--c:var(--violet)"><b>Océane</b><span>Pilote du module de commande. Elle reste en orbite autour de la Lune.</span></div>
+  </div>
+  <label class="opt"><input type="checkbox" id="auto" checked> Mode exposé : pause à la fin de chaque étape</label>
+  <button id="go">Lancer la mission</button>
+  <p class="chaps">Ou commencer par : <button id="go2" class="pill">Le système solaire</button> <button id="go3" class="pill">La Voie lactée</button></p>
+  <p class="keys"><kbd>Espace</kbd> pause / reprendre · <kbd>←</kbd> <kbd>→</kbd> étape précédente / suivante · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> volets · <kbd>F</kbd> plein écran</p>
+</div></div>
+<div id="load"><div>Préparation de la fusée…<small id="lp">0 %</small></div></div>
